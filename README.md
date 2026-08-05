@@ -1,129 +1,131 @@
-# AI Deepfake & Scam Detection Platform
-### Enterprise-Grade Multi-Modal Cybersecurity Intelligence Engine
+# DeepDetect XAI - Enterprise AI Cybersecurity Platform
+### Smart India Hackathon (SIH 2026) Candidate & Enterprise SaaS Platform
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110.0-009688.svg)](https://fastapi.tiangolo.com/)
-[![Next.js](https://img.shields.io/badge/Next.js-14.1.0-000000.svg)](https://nextjs.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791.svg)](https://www.postgresql.org/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg)](https://www.docker.com/)
+[![Next.js](https://img.shields.io/badge/Next.js-14.2.35-000000.svg)](https://nextjs.org/)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)](https://www.python.org/)
+[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC.svg)](https://tailwindcss.com/)
 
-An intelligent, multi-modal AI platform designed to detect deepfakes, synthetic media, voice clones, phishing URLs, and Business Email Compromise (BEC) scams. Instead of outputting black-box binary labels, the system acts as an **Explainable AI (XAI) Security Suite** providing calibrated risk scores (0–100), visual forgery heatmaps (Grad-CAM), temporal consistency graphs, and downloadable forensic reports.
+**DeepDetect** is an enterprise-grade Explainable AI (XAI) Cybersecurity Platform engineered to detect, analyze, and mitigate complex digital threats across **9 core modalities**:
+
+- 🖼️ **Image Deepfakes** (Facial boundary anomalies, spectral noise artifacts, Error Level Analysis)
+- 🎥 **Video Deepfakes** (Inter-frame temporal consistency & optical flow jitter checks)
+- 🎙️ **Voice Cloning** (Neural speech synthesis detection via SpeechBrain spectral analysis)
+- 📄 **Fake Documents** (PaddleOCR layout tampering, metadata alteration & EXIF traces)
+- 💬 **Scam Messages** (BEC urgency coercion, NLP intent classification & financial fraud detection)
+- 🌐 **Phishing URLs** (Typosquatting distance, domain age, WHOIS attributes & raw IP checks)
+- 📱 **Fake QR Codes** (Quishing payload decoding & instant destination link evaluation)
+- 🔒 **Malware Payloads** (ClamAV signature checks, entropy scanning & executable inspection)
+- 🛡️ **Social Engineering** (LLM explanation service mapping tactics directly to MITRE ATT&CK)
 
 ---
 
-## 🌟 Key Features
+## 🌟 Modern Design & Product Architecture
 
-* **Multi-Modal Detection Pipeline**:
-  * 🖼️ **Vision**: InsightFace-compatible face analysis, DeepfakeBench-inspired temporal/noise features, Error Level Analysis (ELA) compression discrepancy, and EXIF software editing traces.
-  * 🎙️ **Audio**: SpeechBrain-style voice synthetic anti-spoofing and optional OpenAI Whisper speech-to-text transcription.
-  * 🎥 **Video**: Hardware-accelerated keyframe demuxing and temporal lip-sync drift checking.
-  * 💬 **Text / BEC**: DeBERTa NLP intent classification detecting urgency manipulation, financial fraud patterns, and phishing text.
-  * 🌐 **Network / URL**: Typosquatting distance check, domain age, WHOIS attributes, and raw IP target detection.
-  * 📄 **OCR Engine**: Optional PaddleOCR document and scanned invoice text parser.
-  * 🛡️ **Malware Screen**: Optional ClamAV signature scan with a deterministic fallback for local demos.
-* **Calibrated Risk Aggregation Engine**:
-  * Mathematical aggregation formula combining weighted detector probabilities with threat intelligence overrides.
-* **Explainable AI (XAI)**:
-  * Grad-CAM visual forgery heatmaps, temporal frame degradation graphs, and natural language evidence summaries.
-* **Threat Intelligence Integration**:
-  * Integrates VirusTotal, Google Safe Browsing, AbuseIPDB, and WHOIS with a 24-hour Redis TTL cache and **MITRE ATT&CK T1566 (Phishing)** mapping.
-* **Plasmo Browser Extension (Manifest V3)**:
-  * Injects right-click context menu options on web pages to verify images and links in real time.
-* **Enterprise Admin Operations Panel**:
-  * Telemetry monitoring for GPU worker node capacity, task queue latency, and DB connections.
+Inspired by **Microsoft Defender**, **CrowdStrike Falcon**, and **Cloudflare Dashboard**, DeepDetect features:
+
+- **Enterprise Dark UI (`#090D16`)**: Minimal, professional glassmorphism paneling, 8-point grid layout, Inter typography, status badges, and smooth micro-animations.
+- **Interactive UI Stack**: Powered by Next.js 14, TailwindCSS, Framer Motion, Recharts, Lucide Icons, `@tanstack/react-table`, `@tanstack/react-query`, and Zustand.
+- **Evidence Fusion Engine**: Multi-modal score aggregation using weighted Bayesian consensus rather than single black-box models.
+- **LLM Explanation Service**: Provides structured forensic summaries, evidence breakdowns, and actionable MITRE ATT&CK mitigation steps.
+- **Cryptographic Chain of Custody**: SHA-256 hash chaining, timestamped custody logs, and tamper-evident digital signatures.
+- **Threat Intelligence Integrations**: Live & cached lookups via VirusTotal, Google Safe Browsing, OpenPhish, WHOIS, AbuseIPDB, and CERT advisory feeds.
 
 ---
 
 ## 🏗️ System Architecture
 
 ```
-                                +-------------------+
-                                |   Client Interfaces|
-                                | Next.js / Plasmo  |
-                                +---------+---------+
-                                          |
-                                          v
-                                +-------------------+
-                                | FastAPI Gateway   |
-                                | OAuth2 / JWT Auth |
-                                +---------+---------+
-                                          |
-                     +--------------------+--------------------+
-                     |                    |                    |
-                     v                    v                    v
-            +------------------+ +------------------+ +------------------+
-            |  Vision Pipeline | |  Audio Pipeline  | | Network & Threat |
-            |  InsightFace/ELA | | SpeechBrain/Whisper| VirusTotal/WHOIS |
-            +--------+---------+ +--------+---------+ +--------+---------+
-                     |                    |                    |
-                     +--------------------+--------------------+
-                                          |
-                                          v
-                                +-------------------+
-                                | Risk Aggregator   |
-                                | Score & XAI Engine|
-                                +---------+---------+
-                                          |
-                                          v
-                                +-------------------+
-                                | PostgreSQL 16 &   |
-                                | MinIO Storage     |
-                                +-------------------+
+                                  +-----------------------+
+                                  |   Enterprise Web UI   |
+                                  | Next.js 14 / Tailwind |
+                                  +-----------+-----------+
+                                              |
+                                              v
+                                  +-----------------------+
+                                  | FastAPI Gateway       |
+                                  | OAuth2 / JWT & RBAC   |
+                                  +-----------+-----------+
+                                              |
+     +-------------------+--------------------+--------------------+-------------------+
+     |                   |                    |                    |                   |
+     v                   v                    v                    v                   v
++----------+       +----------+         +----------+         +----------+        +----------+
+| Vision AI|       | Audio ML |         | Text NLP |         | OCR/Docs |        | Threat   |
+| Face/ELA |       |SpeechBria|         | Scam/BEC |         | PaddleOCR|        | Intel/VT |
++----+-----+       +----+-----+         +----+-----+         +----+-----+        +----+-----+
+     |                  |                    |                    |                   |
+     +------------------+--------------------+--------------------+-------------------+
+                                              |
+                                              v
+                                  +-----------------------+
+                                  | Evidence Fusion Engine|
+                                  | Bayesian Consensus &  |
+                                  | LLM Explanation XAI   |
+                                  +-----------+-----------+
+                                              |
+                                              v
+                                  +-----------------------+
+                                  | SQLite / Postgres DB  |
+                                  | & MinIO Storage       |
+                                  +-----------------------+
 ```
 
 ---
 
 ## 🚀 Quickstart Guide
 
-### Option 1: Docker Compose Deployment (Recommended)
+### 1. Local Server Launch (Recommended for Demos)
+
+#### Step 1: Start FastAPI Backend Server
+```bash
+cd backend
+set PYTHONPATH=.
+py -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+- **API Server**: `http://127.0.0.1:8000`
+- **OpenAPI Schema**: `http://127.0.0.1:8000/api/v1/openapi.json`
+
+#### Step 2: Start Next.js Frontend Server
+```bash
+cd frontend
+npm install --legacy-peer-deps
+npm run dev
+```
+- **Web Application Portal**: `http://localhost:3000`
+- **Forensic Scanner Console**: `http://localhost:3000/scan`
+- **Executive Dashboard**: `http://localhost:3000/dashboard`
+- **Forensic Reports**: `http://localhost:3000/reports`
+- **Enterprise Admin Console**: `http://localhost:3000/admin`
+
+---
+
+### 2. Docker Compose Deployment
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/deepdetect-platform.git
+git clone https://github.com/plainvector-art/deepdetect-platform.git
 cd deepdetect-platform
 
-# Launch full platform via Docker Compose
+# Launch full enterprise platform via Docker Compose
 docker-compose up --build
 ```
-* **Web Portal**: `http://localhost:3000`
-* **FastAPI Backend Server**: `http://localhost:8000`
-* **Interactive Swagger API Docs**: `http://localhost:8000/docs`
-* **MinIO Object Storage Console**: `http://localhost:9001` (User: `minioadmin`, Pass: `minioadminpassword`)
 
-### Option 2: Local Python Execution
+---
 
-```bash
-# Navigate to backend directory
-cd backend
+## 🧩 Modular AI Architecture (`BaseDetector`)
 
-# Run automated tests across all 9 detector suites
-py -m pytest
+Every AI engine implements a standardized lifecycle interface allowing models to be hot-swapped without system downtime:
 
-# Start local server
-py -m uvicorn app.main:app --reload --port 8000
-```
-
-### Optional Native Detector Backends
-
-The platform runs out of the box with deterministic fallback detectors so judges can demo it quickly. For deeper scans, install any of these tools and the backend will auto-detect them:
-
-| Capability | Optional backend | How DeepDetect uses it |
-| :--- | :--- | :--- |
-| Malware scanning | `clamscan` from ClamAV | Runs signature checks before modal analysis and contributes `malware_score`. |
-| Metadata forensics | `exiftool` | Parses richer EXIF/XMP/software traces than Pillow can expose. |
-| OCR | `paddleocr` Python package | Extracts text from documents/screenshots for downstream scam analysis. |
-| Speech-to-text | `openai-whisper` Python package | Transcribes audio before BEC/phishing intent classification. |
-| Face analysis | `insightface` Python package | Counts/alights faces before frequency-artifact scoring. |
-| Video | `opencv-python-headless` | Samples frames for temporal consistency and lighting jitter checks. |
-| Image forensics | Built-in Specula-inspired FFT/noise detector | Flags spectral peaks, over-smoothing, and inconsistent sensor noise. |
-| Text analysis | Built-in Defakepy-inspired burstiness detector | Adds AI-writing markers and sentence-variance signals to scam scoring. |
-| Model registry | Built-in DeepSafe-inspired capability manifest | Exposes `/api/v1/capabilities` for detector readiness and optional backend status. |
-
-Environment overrides are supported for native binaries:
-
-```bash
-set CLAMSCAN_BIN=C:\path\to\clamscan.exe
-set EXIFTOOL_BIN=C:\path\to\exiftool.exe
+```python
+class BaseDetector(ABC):
+    async def initialize(self) -> bool: ...
+    async def predict(self, input_data, **kwargs) -> Dict[str, Any]: ...
+    async def health(self) -> Dict[str, Any]: ...
+    async def version(self) -> str: ...
+    async def confidence(self, raw_score: float) -> float: ...
+    async def metadata(self) -> Dict[str, Any]: ...
 ```
 
 ---
@@ -133,27 +135,32 @@ set EXIFTOOL_BIN=C:\path\to\exiftool.exe
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/v1/healthz` | System liveness probe |
-| `POST` | `/api/v1/auth/register` | Register new user account |
+| `POST` | `/api/v1/auth/register` | Register user account |
 | `POST` | `/api/v1/auth/login` | Authenticate & retrieve JWT token |
-| `POST` | `/api/v1/scans/upload` | Submit image, audio, or video for multi-modal forensic scan |
-| `POST` | `/api/v1/scans/text` | Evaluate text message for BEC & phishing intent |
-| `POST` | `/api/v1/scans/url` | Evaluate URL string for threat indicators |
+| `POST` | `/api/v1/scans/upload` | Submit image, audio, video, document, or malware asset for forensic scan |
+| `POST` | `/api/v1/scans/text` | Evaluate text message for BEC & financial scam intent |
+| `POST` | `/api/v1/scans/url` | Evaluate URL string for phishing indicators & WHOIS reputation |
 | `GET` | `/api/v1/scans/{id}` | Fetch scan status & XAI forensic result |
-| `GET` | `/api/v1/scans/{id}/report` | Download JSON or text/PDF forensic report |
+| `GET` | `/api/v1/scans/{id}/report` | Download JSON, CSV, or PDF forensic report |
+| `GET` | `/api/v1/admin/overview` | Fetch system health telemetry, active worker queues, and detector status |
+| `GET` | `/api/v1/admin/logs` | Retrieve system audit & security logs |
+| `GET` | `/api/v1/threat-intel/check` | Query threat intelligence reputation for a domain, URL, or IP |
+| `GET` | `/api/v1/threat-intel/feed` | Streaming live global threat indicators |
 
 ---
 
 ## 🧪 Testing Strategy
 
-Run the complete test suite:
+Run the complete backend integration test suite:
 
 ```bash
 cd backend
-py -m pytest tests/test_risk_engine.py tests/test_phase2_detectors.py tests/test_phase3_4.py tests/test_full_integration.py
+set PYTHONPATH=.
+py -m pytest tests
 ```
 
 ---
 
 ## 📜 License
 
-Distributed under the **MIT License**. See `LICENSE` for details.
+Distributed under the **MIT License**. Built for Smart India Hackathon (SIH 2026) & Enterprise AI Cybersecurity Deployment.
