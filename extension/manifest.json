@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "DeepDetect AI - Deepfake & Scam Scanner",
+  "version": "1.0.0",
+  "description": "Real-time deepfake, voice clone, and phishing scam detection browser extension.",
+  "permissions": [
+    "contextMenus",
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://localhost:8000/*",
+    "https://*.deepdetect.security/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "DeepDetect AI Console"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"]
+    }
+  ]
+}

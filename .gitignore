@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+
+# Next.js build output
+.next/
+out/
+build/
+dist/
+
+# Python / Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Database & Storage
+*.db
+*.sqlite
+deepdetect.db
+.ela.jpg
+.gradcam.jpg
+
+# OS Files
+.DS_Store
+Thumbs.db

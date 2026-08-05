@@ -1,0 +1,39 @@
+from pydantic import BaseModel, Field
+from typing import Optional, List, Dict, Any
+from datetime import datetime
+from app.models.scan import AssetType, ScanStatus, RiskLevel
+
+class ScanCreateResponse(BaseModel):
+    scan_id: str
+    status: ScanStatus
+    message: str
+
+class XaiReasoning(BaseModel):
+    summary: str
+    key_reasons: List[str]
+    heatmap_url: Optional[str] = None
+
+class ScanDetailResponse(BaseModel):
+    scan_id: str
+    asset_type: AssetType
+    file_name: Optional[str] = None
+    file_sha256: str
+    file_size_bytes: Optional[int] = None
+    mime_type: Optional[str] = None
+    status: ScanStatus
+    risk_score: Optional[float] = None
+    risk_level: Optional[RiskLevel] = None
+    confidence: Optional[float] = None
+    xai_reasoning: Optional[XaiReasoning] = None
+    aggregated_metrics: Optional[Dict[str, Any]] = None
+    created_at: datetime
+    completed_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class TextScanRequest(BaseModel):
+    text: str = Field(..., min_length=5, description="Text message or email body to evaluate for scam/BEC intent")
+
+class UrlScanRequest(BaseModel):
+    url: str = Field(..., description="Target URL to check against phishing/threat intelligence feeds")
