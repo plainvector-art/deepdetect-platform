@@ -3,34 +3,31 @@ from typing import Dict, Any, List
 
 class ModelRegistryService:
     """
-    Enterprise AI Model Registry & Validation Service.
-    Validates, registers, and tracks versioning, training datasets, validation accuracy,
-    and operational limitations for all integrated AI detectors.
+    Forensic Model Registry & Diagnostic Catalog Service.
+    Tracks detection engines, underlying methods, execution modes, and operational limitations.
     """
 
     MODEL_CATALOG: Dict[str, Dict[str, Any]] = {
         "insightface_deepfakebench": {
             "model_id": "insightface_deepfakebench_v2",
-            "name": "InsightFace & DeepfakeBench Facial Forgery Detector",
+            "name": "Facial Gradient & Texture Forensic Detector",
             "version": "2.1.0",
             "modality": "IMAGE / VIDEO",
-            "training_dataset": "FaceForensics++, Celeb-DF v2, DFDC, WildDeepfake",
-            "validation_accuracy": 0.942,
-            "false_positive_rate": 0.021,
+            "detection_method": "Spatial Gradient Variance & High-Frequency Blending Artifacts (OpenCV / InsightFace)",
+            "execution_mode": "opencv-haar-cascade / spatial-gradient-heuristic",
             "expected_limitations": "Low resolution faces (< 48x48 px) or extreme profile rotations (> 75 deg)",
-            "last_updated": "2026-08-01",
+            "last_updated": "2026-08-06",
             "status": "ACTIVE_PRODUCTION"
         },
         "specula_spectral": {
             "model_id": "specula_fft_noise_v2",
-            "name": "Specula Frequency & Sensor Noise Forensics",
+            "name": "Frequency & Sensor Noise Spectrum Analyzer",
             "version": "2.1.0",
             "modality": "IMAGE",
-            "training_dataset": "Specula Benchmark, OpenForensics, Synthetic Diffusion Lattices",
-            "validation_accuracy": 0.928,
-            "false_positive_rate": 0.018,
+            "detection_method": "2D Fast Fourier Transform (FFT) Power Spectrum & PRNU Noise Residual Analysis",
+            "execution_mode": "spectral-fft-analysis",
             "expected_limitations": "Multiple heavy re-compressions may blur high-frequency lattice signatures",
-            "last_updated": "2026-07-28",
+            "last_updated": "2026-08-06",
             "status": "ACTIVE_PRODUCTION"
         },
         "ela_forensics": {
@@ -38,47 +35,43 @@ class ModelRegistryService:
             "name": "Error Level Analysis (ELA) Compression Forensics",
             "version": "2.1.0",
             "modality": "IMAGE",
-            "training_dataset": "CASIA v2.0, Coverage, Uncompressed Raw Photo Benchmark",
-            "validation_accuracy": 0.915,
-            "false_positive_rate": 0.025,
+            "detection_method": "JPEG Compression Error Delta Resaving Analysis",
+            "execution_mode": "ela-compression-delta",
             "expected_limitations": "Uncompressed PNGs re-saved once show uniform zero-error delta",
-            "last_updated": "2026-07-25",
+            "last_updated": "2026-08-06",
             "status": "ACTIVE_PRODUCTION"
         },
         "speechbrain_antispoof": {
             "model_id": "speechbrain_antispoof_v2",
-            "name": "SpeechBrain Voice Synthetic Anti-Spoof Detector",
+            "name": "Audio Spectral Synthetics & Anti-Spoofing Detector",
             "version": "2.1.0",
             "modality": "AUDIO",
-            "training_dataset": "ASVspoof 2021, WaveFake, LibriTTS Synthetic Clones",
-            "validation_accuracy": 0.951,
-            "false_positive_rate": 0.015,
-            "expected_limitations": "Heavy background noise or cellular codec compression",
-            "last_updated": "2026-08-02",
+            "detection_method": "Zero-Crossing Rate (ZCR), FFT Spectral Roll-Off Ratio & Pitch Jitter Variance (WAV/PCM)",
+            "execution_mode": "spectral-fft-acoustic-heuristic",
+            "expected_limitations": "Heavy background noise or low-bitrate GSM cellular codec compression",
+            "last_updated": "2026-08-06",
             "status": "ACTIVE_PRODUCTION"
         },
         "temporal_analyzer": {
             "model_id": "temporal_consistency_v2",
-            "name": "Temporal Consistency & Lip-Sync Deepfake Analyzer",
+            "name": "Temporal Consistency & Inter-Frame Motion Analyzer",
             "version": "2.1.0",
             "modality": "VIDEO",
-            "training_dataset": "FaceForensics++ C23/C40, DFDC Video Samples",
-            "validation_accuracy": 0.936,
-            "false_positive_rate": 0.019,
+            "detection_method": "OpenCV Inter-Frame Difference Variance & Temporal Jitter Tracking",
+            "execution_mode": "opencv-frame-difference",
             "expected_limitations": "Strobe lights or erratic hand-held camera shaking",
-            "last_updated": "2026-07-30",
+            "last_updated": "2026-08-06",
             "status": "ACTIVE_PRODUCTION"
         },
         "deberta_scam_classifier": {
             "model_id": "deberta_bec_phishing_v2",
-            "name": "DeBERTa BEC & Phishing Intent Classifier",
+            "name": "Keyword & Heuristic BEC Scam Classifier",
             "version": "2.1.0",
             "modality": "TEXT / OCR",
-            "training_dataset": "Enron BEC Corpus, Anti-Phishing Working Group (APWG) Data",
-            "validation_accuracy": 0.964,
-            "false_positive_rate": 0.012,
-            "expected_limitations": "Short texts under 5 words without intent context",
-            "last_updated": "2026-08-04",
+            "detection_method": "Regex Pattern Matching, Urgency Coercion Rules & Sentence Length Burstiness",
+            "execution_mode": "rule-pattern-classifier",
+            "expected_limitations": "Short texts under 5 words without urgency context",
+            "last_updated": "2026-08-06",
             "status": "ACTIVE_PRODUCTION"
         }
     }

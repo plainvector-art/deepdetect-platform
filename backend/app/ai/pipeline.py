@@ -43,7 +43,7 @@ class MultiModalForensicPipeline:
         self.noise = SensorNoiseAnalyzer()
         self.jpeg = JPEGQuantizationAnalyzer()
 
-    async def analyze_file(self, file_path: str, asset_type: AssetType, file_name: str) -> Dict[str, Any]:
+    async def analyze_file(self, file_path: str, asset_type: AssetType, file_name: str, fusion_strategy: str = "bayesian") -> Dict[str, Any]:
         detector_outputs: Dict[str, Any] = {}
         metrics: Dict[str, float] = {}
         reasons: List[str] = []
@@ -103,7 +103,7 @@ class MultiModalForensicPipeline:
                 metrics["text_scam_score"] = detector_outputs["document_scam"].get("text_scam_score", 0.0)
 
         # Run Evidence Fusion Engine
-        fusion_result = EvidenceFusionEngine.fuse_evidence(detector_outputs, metrics)
+        fusion_result = EvidenceFusionEngine.fuse_evidence(detector_outputs, metrics, strategy=fusion_strategy)
         risk_score = fusion_result["risk_score"]
         risk_level = fusion_result["risk_level"]
         confidence = fusion_result["confidence"]
@@ -135,12 +135,13 @@ class MultiModalForensicPipeline:
             "risk_level": risk_level,
             "verdict_label": fusion_result.get("verdict_label", "INCONCLUSIVE"),
             "confidence": confidence,
+            "fusion_strategy": fusion_strategy,
             "evidence_nodes": fusion_result["evidence_nodes"],
             "ai_arbiter": ai_arbiter_decision,
             "xai_reasoning": xai,
         }
 
-    async def analyze_text(self, text: str) -> Dict[str, Any]:
+    async def analyze_text(self, text: str, fusion_strategy: str = "bayesian") -> Dict[str, Any]:
         text_res = await self.text.analyze(text)
         metrics = {
             "text_scam_score": text_res.get("text_scam_score", 0.0),
@@ -157,7 +158,7 @@ class MultiModalForensicPipeline:
         if threat_intel:
             detector_outputs["threat_intel"] = threat_intel
 
-        fusion_result = EvidenceFusionEngine.fuse_evidence(detector_outputs, metrics)
+        fusion_result = EvidenceFusionEngine.fuse_evidence(detector_outputs, metrics, strategy=fusion_strategy)
         risk_score = fusion_result["risk_score"]
         risk_level = fusion_result["risk_level"]
         confidence = fusion_result["confidence"]
@@ -187,7 +188,9 @@ class MultiModalForensicPipeline:
             "risk_level": risk_level,
             "verdict_label": fusion_result.get("verdict_label", "INCONCLUSIVE"),
             "confidence": confidence,
+            "fusion_strategy": fusion_strategy,
             "evidence_nodes": fusion_result["evidence_nodes"],
             "ai_arbiter": ai_arbiter_decision,
             "xai_reasoning": xai,
         }
+

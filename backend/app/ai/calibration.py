@@ -5,11 +5,11 @@ from typing import Dict, Any, List
 class ConfidenceCalibrator:
     """
     Confidence Calibration Engine.
-    Transforms raw heuristic or model scores into calibrated posterior probabilities.
-    Prevents uncalibrated extreme outputs (0.0 or 1.0) and applies Temperature Scaling & Platt Scaling.
+    Applies Temperature Scaling (logit -> logit / T -> sigmoid) to raw metric scores.
+    Normalizes score distributions to prevent uncalibrated boundary outputs.
     """
 
-    # Temperature parameters per metric key (tuned via validation sets)
+    # Temperature parameters per metric key for score distribution normalization
     DEFAULT_TEMPERATURES: Dict[str, float] = {
         "deepfake_face_score": 1.45,
         "ela_discrepancy_score": 2.20,

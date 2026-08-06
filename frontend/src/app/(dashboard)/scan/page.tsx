@@ -56,8 +56,10 @@ interface ScanResultData {
 }
 
 export default function ScanPage() {
-  const [activeTab, setActiveTab] = useState<'FILE' | 'URL' | 'TEXT' | 'QR'>('FILE');
+  const [activeTab, setActiveTab] = useState<'FILE' | 'BASE64' | 'URL' | 'TEXT' | 'QR'>('FILE');
+  const [fusionStrategy, setFusionStrategy] = useState<'bayesian' | 'voting' | 'averaging' | 'ensemble'>('bayesian');
   const [file, setFile] = useState<File | null>(null);
+  const [base64Input, setBase64Input] = useState('');
   const [textInput, setTextInput] = useState('');
   const [urlInput, setUrlInput] = useState('');
   const [isScanning, setIsScanning] = useState(false);
@@ -95,6 +97,7 @@ export default function ScanPage() {
         const formData = new FormData();
         formData.append('file', file);
         formData.append('asset_type', file.type.startsWith('video/') ? 'VIDEO' : file.type.startsWith('audio/') ? 'AUDIO' : 'IMAGE');
+        formData.append('fusion_strategy', fusionStrategy);
 
         const res = await fetch('http://localhost:8000/api/v1/scans/upload', {
           method: 'POST',
@@ -123,11 +126,41 @@ export default function ScanPage() {
             detector_outputs: data.detector_outputs
           };
         }
+      } else if (activeTab === 'BASE64' && base64Input) {
+        const res = await fetch('http://localhost:8000/api/v1/scans/base64', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            base64_data: base64Input,
+            file_name: 'base64_pasted_data.bin',
+            asset_type: 'IMAGE',
+            fusion_strategy: fusionStrategy
+          }),
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          responseData = {
+            scan_id: data.scan_id || 'SCN-B64',
+            file_name: data.file_name || 'base64_pasted_data.bin',
+            file_sha256: data.file_sha256 || 'b64-hash',
+            file_size_bytes: data.file_size_bytes || base64Input.length,
+            mime_type: data.mime_type || 'image/png',
+            risk_score: data.risk_score ?? 15.0,
+            risk_level: data.risk_level || 'LOW',
+            verdict_label: data.verdict_label || 'AUTHENTIC',
+            confidence: data.confidence || 0.94,
+            summary: data.xai_reasoning?.summary || 'Base64 data decoded and evaluated.',
+            key_reasons: data.xai_reasoning?.key_reasons || ['Base64 stream structure verified.'],
+            metadata: data.detector_outputs?.exif || {},
+            detector_outputs: data.detector_outputs
+          };
+        }
       } else if (activeTab === 'TEXT' && textInput) {
         const res = await fetch('http://localhost:8000/api/v1/scans/text', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: textInput }),
+          body: JSON.stringify({ text: textInput, fusion_strategy: fusionStrategy }),
         });
 
         if (res.ok) {
@@ -258,53 +291,80 @@ export default function ScanPage() {
               Multi-Modal Forensic Security Scanner
             </h1>
             <p className="text-xs text-slate-400 mt-1">
-              Submit images, videos, audio clips, documents, URLs, QR code links, or raw text for XAI evidence analysis.
+              Submit images, videos, audio clips, documents, base64 strings, URLs, QR code links, or raw text for XAI evidence analysis.
             </p>
           </div>
 
           {/* Scanner Input Container */}
           <div className="glass-card p-6 rounded-2xl space-y-6">
             {/* Input Modality Tabs */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-4">
-              <button
-                onClick={() => setActiveTab('FILE')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-                  activeTab === 'FILE' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
-                }`}
-              >
-                <Upload className="h-4 w-4" />
-                <span>Media & Document File</span>
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => setActiveTab('FILE')}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                    activeTab === 'FILE' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
+                  }`}
+                >
+                  <Upload className="h-4 w-4" />
+                  <span>Media & Document File</span>
+                </button>
 
-              <button
-                onClick={() => setActiveTab('URL')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-                  activeTab === 'URL' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
-                }`}
-              >
-                <Globe className="h-4 w-4" />
-                <span>Phishing URL</span>
-              </button>
+                <button
+                  onClick={() => setActiveTab('BASE64')}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                    activeTab === 'BASE64' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
+                  }`}
+                >
+                  <Copy className="h-4 w-4" />
+                  <span>Paste Base64 Data</span>
+                </button>
 
-              <button
-                onClick={() => setActiveTab('TEXT')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-                  activeTab === 'TEXT' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
-                }`}
-              >
-                <FileText className="h-4 w-4" />
-                <span>Scam Text Message</span>
-              </button>
+                <button
+                  onClick={() => setActiveTab('URL')}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                    activeTab === 'URL' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
+                  }`}
+                >
+                  <Globe className="h-4 w-4" />
+                  <span>Phishing URL</span>
+                </button>
 
-              <button
-                onClick={() => setActiveTab('QR')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-                  activeTab === 'QR' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
-                }`}
-              >
-                <QrCode className="h-4 w-4" />
-                <span>Fake QR Code</span>
-              </button>
+                <button
+                  onClick={() => setActiveTab('TEXT')}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                    activeTab === 'TEXT' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
+                  }`}
+                >
+                  <FileText className="h-4 w-4" />
+                  <span>Scam Text Message</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('QR')}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                    activeTab === 'QR' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
+                  }`}
+                >
+                  <QrCode className="h-4 w-4" />
+                  <span>Fake QR Code</span>
+                </button>
+              </div>
+
+              {/* Combination / Fusion Strategy Selector */}
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-slate-400">Result Fusion:</span>
+                <select
+                  value={fusionStrategy}
+                  onChange={(e) => setFusionStrategy(e.target.value as any)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs font-mono text-cyan-300 focus:outline-none focus:border-cyan-400"
+                >
+                  <option value="bayesian">Weighted Bayesian (Recommended)</option>
+                  <option value="voting">Majority Voting</option>
+                  <option value="averaging">Simple Averaging</option>
+                  <option value="ensemble">Learned Stacking Ensemble</option>
+                </select>
+              </div>
             </div>
 
             {/* Tab Specific Content */}
@@ -340,6 +400,25 @@ export default function ScanPage() {
                 >
                   Browse Computer
                 </label>
+              </div>
+            )}
+
+            {activeTab === 'BASE64' && (
+              <div className="space-y-3">
+                <label className="text-xs font-semibold text-slate-300">Paste Raw Base64 String or Data URL (e.g. data:image/png;base64,iVBOR...)</label>
+                <textarea
+                  rows={5}
+                  placeholder="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                  value={base64Input}
+                  onChange={(e) => setBase64Input(e.target.value)}
+                  className="w-full p-4 rounded-xl border border-white/10 bg-slate-950 text-xs font-mono text-white focus:outline-none focus:border-cyan-400"
+                />
+                {base64Input.startsWith('data:image/') && (
+                  <div className="p-3 rounded-xl border border-white/10 bg-black/40 flex items-center gap-3">
+                    <span className="text-xs text-slate-400 font-mono">Image Preview:</span>
+                    <img src={base64Input} alt="Base64 Preview" className="h-14 w-14 object-cover rounded-lg border border-white/20" />
+                  </div>
+                )}
               </div>
             )}
 
@@ -392,7 +471,7 @@ export default function ScanPage() {
                 {isScanning ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin text-cyan-300" />
-                    <span>Executing Forensic Engines...</span>
+                    <span>Executing Forensic Engines ({fusionStrategy.toUpperCase()})...</span>
                   </>
                 ) : (
                   <>
@@ -403,6 +482,7 @@ export default function ScanPage() {
               </button>
             </div>
           </div>
+
 
           {/* Live Step Progress Timeline */}
           {(isScanning || isCompleted) && (

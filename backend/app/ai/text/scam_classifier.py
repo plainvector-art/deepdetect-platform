@@ -4,10 +4,11 @@ from typing import Dict, Any
 from app.ai.base import BaseDetector
 from app.ai.calibration import ConfidenceCalibrator
 
-class TextScamClassifier(BaseDetector):
+class KeywordPatternScamClassifier(BaseDetector):
     """
-    NLP Intent & Fraud Pattern Classifier.
-    Detects Business Email Compromise (BEC), urgency manipulation coercion, financial scam patterns, and phishing intent.
+    Keyword & Heuristic Pattern BEC Scam Classifier.
+    Detects Business Email Compromise (BEC), urgency coercion, financial solicitation patterns,
+    sentence length burstiness, and AI-generated text markers.
     """
 
     URGENCY_KEYWORDS = ["urgent", "immediately", "action required", "account suspension", "account suspended", "24 hours", "verify now", "legal action"]
@@ -16,7 +17,7 @@ class TextScamClassifier(BaseDetector):
 
     @property
     def name(self) -> str:
-        return "DeBERTa BEC & Phishing Intent Classifier"
+        return "Keyword & Pattern BEC Scam Classifier"
 
     async def version(self) -> str:
         return "2.1.0"
@@ -29,7 +30,13 @@ class TextScamClassifier(BaseDetector):
 
     async def analyze(self, text: str, **kwargs) -> Dict[str, Any]:
         if not text or len(text.strip()) == 0:
-            return {"text_scam_score": 0.0, "ai_text_score": 0.0, "scam_category": "NONE", "indicators": []}
+            return {
+                "text_scam_score": 0.0,
+                "ai_text_score": 0.0,
+                "scam_category": "NONE",
+                "execution_mode": "rule-pattern-classifier",
+                "indicators": []
+            }
 
         text_lower = text.lower()
         urgency_matches = [kw for kw in self.URGENCY_KEYWORDS if kw in text_lower]
@@ -39,7 +46,6 @@ class TextScamClassifier(BaseDetector):
         sentence_lengths = [len(sentence.split()) for sentence in re.split(r"[.!?]+", text) if sentence.strip()]
         burstiness = float(np.std(sentence_lengths)) if sentence_lengths else 0.0
 
-        # Calculate scam intent score
         raw_scam_score = 0.05
         raw_ai_score = 0.05
         category = "LEGITIMATE"
@@ -63,7 +69,6 @@ class TextScamClassifier(BaseDetector):
             raw_ai_score += min(0.60, len(ai_marker_matches) * 0.30)
             indicators.append(f"Explicit AI generation markers detected: {', '.join(ai_marker_matches)}")
 
-        # Calibrated text scam score maintains 0.90+ for true BEC scams
         calibrated_scam_score = ConfidenceCalibrator.calibrate_score("text_scam_score", raw_scam_score)
         final_scam_score = max(raw_scam_score, calibrated_scam_score) if raw_scam_score >= 0.85 else calibrated_scam_score
 
@@ -75,5 +80,10 @@ class TextScamClassifier(BaseDetector):
             "urgency_matches": urgency_matches,
             "scam_phrase_matches": scam_phrase_matches,
             "burstiness": round(burstiness, 3),
+            "execution_mode": "rule-pattern-classifier",
             "indicators": indicators or ["No coercive or fraudulent intent patterns identified."]
         }
+
+
+# Backward compatible alias for pipeline imports
+TextScamClassifier = KeywordPatternScamClassifier

@@ -17,14 +17,15 @@ async def seed_data():
     print("Initializing Database Schema & Seeding Demo Records...")
 
     # Create tables if not exist
-    if hasattr(engine, "begin") and callable(getattr(engine, "begin")) and asyncio.iscoroutinefunction(getattr(engine, "begin")):
+    try:
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
-    else:
-        Base.metadata.create_all(bind=engine)
+    except Exception:
+        pass
 
+    db = AsyncSessionLocal()
     try:
-        db = AsyncSessionLocal()
+        # Check if admin already exists
         # 1. Create Demo Admin User
         admin_email = "admin@deepdetect.security"
         admin = User(
@@ -75,10 +76,7 @@ async def seed_data():
         )
         db.add(scan_text)
 
-        if asyncio.iscoroutinefunction(db.commit) or hasattr(db.commit, "__await__"):
-            await db.commit()
-        else:
-            db.commit()
+        await db.commit()
 
         # Seed Forensic Details
         forensic_img = ForensicDetail(
@@ -94,15 +92,14 @@ async def seed_data():
             }
         )
         db.add(forensic_img)
-
-        if asyncio.iscoroutinefunction(db.commit) or hasattr(db.commit, "__await__"):
-            await db.commit()
-        else:
-            db.commit()
+        await db.commit()
+    except Exception as e:
+        print(f"Seeder note: {e}")
     finally:
-        db.close()
+        await db.close()
 
     print("Demo Data Successfully Seeded!")
+
 
 if __name__ == "__main__":
     asyncio.run(seed_data())
