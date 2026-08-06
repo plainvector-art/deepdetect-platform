@@ -111,8 +111,12 @@ async def upload_asset(
             risk_score=scan_record.risk_score,
             risk_level=scan_record.risk_level,
             confidence=scan_record.confidence,
+            verdict_label=analysis.get("verdict_label", "INCONCLUSIVE"),
             xai_reasoning=xai,
             aggregated_metrics=scan_record.aggregated_metrics,
+            detector_outputs=analysis.get("detector_outputs"),
+            evidence_nodes=analysis.get("evidence_nodes"),
+            ai_arbiter=analysis.get("ai_arbiter"),
             created_at=scan_record.created_at,
             completed_at=scan_record.completed_at
         )
@@ -237,3 +241,16 @@ async def scan_url(request: UrlScanRequest, db: AsyncSession = Depends(get_db)):
         created_at=scan_record.created_at,
         completed_at=scan_record.completed_at
     )
+
+
+@router.post("/copilot/query")
+async def copilot_query(request: dict):
+    """Factual, evidence-backed AI Security Copilot query endpoint."""
+    from app.ai.llm_explanation import LLMExplanationService
+    
+    question = request.get("question", "")
+    analysis_context = request.get("analysis_context", {})
+    
+    response = LLMExplanationService.answer_copilot_question(question, analysis_context)
+    return response
+

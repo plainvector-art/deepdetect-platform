@@ -26,6 +26,10 @@ class ScanDetailResponse(BaseModel):
     confidence: Optional[float] = None
     xai_reasoning: Optional[XaiReasoning] = None
     aggregated_metrics: Optional[Dict[str, Any]] = None
+    detector_outputs: Optional[Dict[str, Any]] = None
+    evidence_nodes: Optional[List[Dict[str, Any]]] = None
+    verdict_label: Optional[str] = None
+    ai_arbiter: Optional[Dict[str, Any]] = None
     created_at: datetime
     completed_at: Optional[datetime] = None
 

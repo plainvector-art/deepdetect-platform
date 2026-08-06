@@ -43,6 +43,14 @@ class BaseDetector(ABC):
             "type": self.__class__.__name__
         }
 
+    async def supported_formats(self) -> list:
+        """Return list of supported MIME types or extensions."""
+        return ["*"]
+
+    async def warmup(self) -> bool:
+        """Pre-warm model weights into GPU/RAM."""
+        return True
+
     async def predict(self, input_data: Any, **kwargs) -> Dict[str, Any]:
         """Execute core prediction engine logic."""
         if isinstance(input_data, str):
@@ -53,3 +61,4 @@ class BaseDetector(ABC):
     async def analyze(self, file_path: str, **kwargs) -> Dict[str, Any]:
         """Analyze asset file and return normalized metrics dictionary."""
         pass
+

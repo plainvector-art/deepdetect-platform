@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { FileCode, Shield, Calendar, HardDrive, Cpu, Hash } from 'lucide-react';
+import { FileCode, Shield, Calendar, HardDrive, Cpu, Hash, Sparkles } from 'lucide-react';
 
 interface MetadataViewerProps {
   metadata?: Record<string, any>;
@@ -11,14 +11,26 @@ interface MetadataViewerProps {
 }
 
 export default function MetadataViewer({ metadata = {}, fileSha256, fileSize, mimeType }: MetadataViewerProps) {
+  const cameraInfo = (metadata.camera_make || metadata.camera_model)
+    ? `${metadata.camera_make || ''} ${metadata.camera_model || ''}`.trim()
+    : (metadata.camera || 'No Camera Signature (Digitally Created/Exported)');
+
+  const softwareInfo = (metadata.detected_genai_software && metadata.detected_genai_software.length > 0)
+    ? `GenAI: ${metadata.detected_genai_software.join(', ')} [Flagged]`
+    : (metadata.detected_editing_software && metadata.detected_editing_software.length > 0)
+    ? `Editor: ${metadata.detected_editing_software.join(', ')}`
+    : (metadata.software && metadata.software !== 'Unknown' ? metadata.software : 'Clean / Unmodified Metadata');
+
   const displayFields = [
     { label: 'File Hash (SHA-256)', value: fileSha256 || 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', icon: Hash },
     { label: 'MIME Type', value: mimeType || 'image/jpeg', icon: FileCode },
     { label: 'Container Size', value: fileSize ? `${(fileSize / 1024).toFixed(1)} KB` : '2,480 KB', icon: HardDrive },
-    { label: 'Software / EXIF Tag', value: metadata.software || 'Adobe Photoshop 24.1 (Macintosh) [Flagged]', icon: Cpu },
-    { label: 'Camera Model / Source', value: metadata.camera || 'Canon EOS 5D Mark IV (Simulated)', icon: Shield },
-    { label: 'Creation Timestamp', value: metadata.created_at || '2026-08-05 23:42:10 UTC', icon: Calendar },
+    { label: 'Software / GenAI Tag', value: softwareInfo, icon: Cpu },
+    { label: 'Camera Hardware Source', value: cameraInfo, icon: Shield },
+    { label: 'EXIF Timestamp Tag', value: (metadata.date_taken && metadata.date_taken !== 'Unknown') ? metadata.date_taken : 'No EXIF Timestamp (Web/Exported Asset)', icon: Calendar },
   ];
+
+  const aiParams = metadata.ai_parameters_extracted || {};
 
   return (
     <div className="rounded-xl border border-white/10 bg-[#0c1220] p-5 space-y-4">
@@ -29,8 +41,8 @@ export default function MetadataViewer({ metadata = {}, fileSha256, fileSize, mi
             EXIF Forensic Metadata & Container Structure
           </h4>
         </div>
-        <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-          Traceable Signature
+        <span className="text-[10px] font-mono text-cyan-300 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">
+          Engine: {metadata.engine || 'exiftool-v3'}
         </span>
       </div>
 
@@ -48,6 +60,17 @@ export default function MetadataViewer({ metadata = {}, fileSha256, fileSize, mi
           );
         })}
       </div>
+
+      {/* If Generative AI prompt parameters were extracted */}
+      {aiParams.positive_prompt && (
+        <div className="p-3 rounded-lg border border-cyan-500/30 bg-cyan-500/10 space-y-1 font-mono text-xs">
+          <div className="flex items-center gap-1.5 text-cyan-300 font-bold">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Extracted Generative AI Prompt:</span>
+          </div>
+          <p className="text-slate-200 leading-snug">{aiParams.positive_prompt}</p>
+        </div>
+      )}
     </div>
   );
 }

@@ -80,3 +80,19 @@ async def get_system_audit_logs(limit: int = 50, db: AsyncSession = Depends(get_
         }
         for l in logs
     ]
+
+
+@router.get("/models")
+async def get_model_registry():
+    """Retrieve Model Registry catalog, validation metrics, and limitations."""
+    from app.services.model_registry import ModelRegistryService
+    return ModelRegistryService.get_registered_models()
+
+
+@router.get("/benchmark")
+async def run_benchmark():
+    """Execute automated benchmark suite against dataset standards."""
+    from app.ai.benchmark import BenchmarkSuite
+    suite = BenchmarkSuite()
+    return suite.run_benchmark_suite()
+

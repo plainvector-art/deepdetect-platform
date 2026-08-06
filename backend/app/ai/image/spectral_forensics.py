@@ -5,14 +5,24 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 from app.ai.base import BaseDetector
+from app.ai.calibration import ConfidenceCalibrator
 
 
 class SpectralForensicsDetector(BaseDetector):
-    """Specula-inspired FFT and sensor-noise analysis for AI image artifacts."""
+    """Specula-inspired FFT radial spectrum and sensor-noise residual analysis for AI artifacts."""
 
     @property
     def name(self) -> str:
-        return "Specula Frequency & Noise Forensics"
+        return "Specula Frequency & Sensor Noise Forensics"
+
+    async def version(self) -> str:
+        return "2.1.0"
+
+    async def supported_formats(self) -> list:
+        return ["image/jpeg", "image/png", "image/webp", "image/tiff"]
+
+    async def warmup(self) -> bool:
+        return True
 
     async def analyze(self, file_path: str, **kwargs) -> dict:
         if not os.path.exists(file_path):
@@ -21,20 +31,26 @@ class SpectralForensicsDetector(BaseDetector):
         try:
             image = Image.open(file_path).convert("RGB")
             gray = np.array(image.convert("L"), dtype=np.float32)
-            spectral_score, spectral_evidence, radial_profile = self._frequency_score(gray)
-            noise_score, noise_stats = self._noise_score(image)
+            
+            raw_spectral, spectral_evidence, radial_profile = self._frequency_score(gray)
+            raw_noise, noise_stats = self._noise_score(image)
+
+            spectral_score = ConfidenceCalibrator.calibrate_score("spectral_anomaly_score", raw_spectral)
+            noise_score = ConfidenceCalibrator.calibrate_score("noise_inconsistency_score", raw_noise)
             combined = round((spectral_score * 0.55) + (noise_score * 0.45), 3)
 
             indicators = []
-            if spectral_score >= 0.55:
-                indicators.append("Frequency-domain spectrum shows synthetic-media artifacts.")
-            if noise_score >= 0.55:
-                indicators.append("Sensor-noise residuals vary sharply across image regions.")
+            if spectral_score >= 0.65:
+                indicators.append("Frequency-domain spectrum displays anomalous periodic grid/upsampling artifacts.")
+            if noise_score >= 0.65:
+                indicators.append("Residual noise variance across regions displays artificial boundary gaps.")
 
             return {
                 "spectral_anomaly_score": spectral_score,
                 "noise_inconsistency_score": noise_score,
                 "image_forensic_score": combined,
+                "raw_spectral_score": round(raw_spectral, 4),
+                "raw_noise_score": round(raw_noise, 4),
                 "frequency_evidence": spectral_evidence,
                 "noise_stats": noise_stats,
                 "radial_profile": radial_profile,
@@ -49,34 +65,41 @@ class SpectralForensicsDetector(BaseDetector):
         magnitude = np.abs(shifted)
         profile = self._radial_profile(magnitude)
         evidence: List[str] = []
-        scores: List[float] = []
+        raw_scores: List[float] = []
 
         if len(profile) > 10:
-            low = float(np.sum(profile[: len(profile) // 4]))
-            high = float(np.sum(profile[len(profile) // 4 :]))
-            total = low + high
-            hf_ratio = high / total if total else 0.0
-            if hf_ratio < 0.15:
-                evidence.append("Very low high-frequency energy suggests over-smoothed synthetic content.")
-                scores.append(0.72)
-            elif hf_ratio > 0.85:
-                evidence.append("Very high high-frequency energy suggests sharpening or generation artifacts.")
-                scores.append(0.58)
-            else:
-                scores.append(max(0.05, abs(hf_ratio - 0.48)))
+            # Radial power spectrum decay exponent alpha where P(f) ~ f^(-alpha)
+            # Natural images typically have alpha between 1.2 and 2.5
+            freqs = np.arange(1, len(profile) + 1, dtype=np.float32)
+            log_f = np.log(freqs)
+            log_p = np.log(profile + 1e-9)
 
+            # Fit power-law slope
+            if len(log_f) > 5:
+                slope, _ = np.polyfit(log_f, log_p, 1)
+                alpha = -slope
+                if alpha < 0.6:  # Unnaturally flat decay -> High-frequency noise or checkerboard GAN grid
+                    evidence.append("Flat spectral power decay indicates potential GAN/Diffusion upsampling artifacts.")
+                    raw_scores.append(0.65)
+                elif alpha > 3.8:  # Extremely steep dropoff -> Aggressive low-pass smoothing
+                    evidence.append("Unnormally steep spectral decay indicates synthetic smoothing.")
+                    raw_scores.append(0.55)
+                else:
+                    raw_scores.append(0.08)
+
+            # Check for isolated periodic peaks in high-frequency band (GAN checkerboard artifact signature)
             profile_norm = profile / (np.max(profile) + 1e-9)
             high_band = profile_norm[len(profile_norm) // 3 :]
             if len(high_band) > 6:
-                peaks = int(np.sum((high_band[1:-1] > high_band[:-2]) & (high_band[1:-1] > high_band[2:]) & (high_band[1:-1] > 0.25)))
-                if peaks > 3:
-                    evidence.append(f"Detected {peaks} repeated high-frequency peaks, a checkerboard-like GAN signature.")
-                    scores.append(min(1.0, 0.15 * peaks))
-
-            decay = np.diff(profile[1 : max(2, len(profile) // 2)])
-            if len(decay) and float(np.std(decay) / (np.mean(np.abs(decay)) + 1e-9)) < 0.5:
-                evidence.append("Spectral decay is unusually smooth for a natural photograph.")
-                scores.append(0.42)
+                high_band_mean = np.mean(high_band)
+                high_band_std = np.std(high_band)
+                # Significant peaks above 3.5 standard deviations from mean
+                peaks = int(np.sum(high_band > (high_band_mean + 3.5 * high_band_std)))
+                if peaks >= 4:
+                    evidence.append(f"Detected {peaks} prominent high-frequency spectral peaks (periodic upsampling signature).")
+                    raw_scores.append(min(0.85, 0.15 * peaks))
+                else:
+                    raw_scores.append(0.05)
 
         sampled = profile / (np.max(profile) + 1e-9) if len(profile) else np.array([])
         step = max(1, len(sampled) // 32) if len(sampled) else 1
@@ -85,7 +108,8 @@ class SpectralForensicsDetector(BaseDetector):
             for idx in range(0, len(sampled), step)
         ][:32]
 
-        return round(float(np.mean(scores)) if scores else 0.1, 3), evidence or ["Frequency spectrum follows expected natural-image decay."], radial_profile
+        final_raw = float(np.mean(raw_scores)) if raw_scores else 0.08
+        return round(final_raw, 4), evidence or ["Frequency spectrum follows expected natural photo power-law decay."], radial_profile
 
     def _noise_score(self, image: Image.Image) -> Tuple[float, Dict[str, float]]:
         original = np.array(image, dtype=np.float32)
@@ -101,20 +125,30 @@ class SpectralForensicsDetector(BaseDetector):
                 variances.append(float(np.var(block)))
 
         if len(variances) < 4:
-            return 0.1, {"blocks_analyzed": float(len(variances)), "coefficient_of_variation": 0.0}
+            return 0.08, {"blocks_analyzed": float(len(variances)), "coefficient_of_variation": 0.0}
 
         flat = np.array(variances)
         mean_var = float(np.mean(flat))
-        cv = float(np.std(flat) / (mean_var + 1e-9))
-        q1, q3 = np.percentile(flat, [25, 75])
-        iqr = q3 - q1
-        outlier_ratio = float(np.mean((flat < q1 - 1.5 * iqr) | (flat > q3 + 1.5 * iqr)))
-        score = min(1.0, (cv / 2.0) * 0.6 + (outlier_ratio * 5.0) * 0.4)
-        return round(score, 3), {
+        
+        # Calibrated noise inconsistency calculation:
+        # Instead of penalizing global texture variance, check for severe localized noise floor drop-outs
+        # AI face swaps often insert smooth synthetic skin regions into noisy photographic backgrounds
+        min_var = float(np.min(flat))
+        max_var = float(np.max(flat))
+        noise_discrepancy_ratio = (max_var - min_var) / (mean_var + 10.0)
+
+        # High score only if there are drastic noise floor gaps between regions (> 8.0 ratio)
+        if noise_discrepancy_ratio > 12.0:
+            raw_score = min(0.85, 0.35 + (noise_discrepancy_ratio - 12.0) * 0.03)
+        elif noise_discrepancy_ratio > 7.0:
+            raw_score = 0.40
+        else:
+            raw_score = 0.06
+
+        return round(raw_score, 4), {
             "blocks_analyzed": float(len(flat)),
             "mean_variance": round(mean_var, 2),
-            "coefficient_of_variation": round(cv, 3),
-            "outlier_ratio": round(outlier_ratio, 3),
+            "noise_discrepancy_ratio": round(noise_discrepancy_ratio, 2),
         }
 
     def _radial_profile(self, magnitude: np.ndarray) -> np.ndarray:

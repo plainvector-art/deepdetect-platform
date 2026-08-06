@@ -97,6 +97,16 @@ class MultiModalForensicPipeline:
         risk_level = fusion_result["risk_level"]
         confidence = fusion_result["confidence"]
 
+        # Run Free AI Arbiter (Ollama, Hugging Face, or Zero-Cost Contextual AI Arbiter)
+        from app.ai.free_ai_arbiter import FreeAIArbiter
+        ai_arbiter_decision = await FreeAIArbiter.evaluate_flagging_decision(
+            asset_type=asset_type.value,
+            raw_metrics=metrics,
+            detector_outputs=detector_outputs,
+            evidence_nodes=fusion_result["evidence_nodes"],
+            current_risk_score=risk_score
+        )
+
         # Run LLM Explanation Service
         xai = LLMExplanationService.generate_explanation(
             asset_type=asset_type.value,
@@ -112,8 +122,10 @@ class MultiModalForensicPipeline:
             "detector_outputs": detector_outputs,
             "risk_score": risk_score,
             "risk_level": risk_level,
+            "verdict_label": fusion_result.get("verdict_label", "INCONCLUSIVE"),
             "confidence": confidence,
             "evidence_nodes": fusion_result["evidence_nodes"],
+            "ai_arbiter": ai_arbiter_decision,
             "xai_reasoning": xai,
         }
 
@@ -139,6 +151,15 @@ class MultiModalForensicPipeline:
         risk_level = fusion_result["risk_level"]
         confidence = fusion_result["confidence"]
 
+        from app.ai.free_ai_arbiter import FreeAIArbiter
+        ai_arbiter_decision = await FreeAIArbiter.evaluate_flagging_decision(
+            asset_type="TEXT",
+            raw_metrics=metrics,
+            detector_outputs=detector_outputs,
+            evidence_nodes=fusion_result["evidence_nodes"],
+            current_risk_score=risk_score
+        )
+
         xai = LLMExplanationService.generate_explanation(
             asset_type="TEXT",
             risk_score=risk_score,
@@ -153,7 +174,9 @@ class MultiModalForensicPipeline:
             "detector_outputs": detector_outputs,
             "risk_score": risk_score,
             "risk_level": risk_level,
+            "verdict_label": fusion_result.get("verdict_label", "INCONCLUSIVE"),
             "confidence": confidence,
             "evidence_nodes": fusion_result["evidence_nodes"],
+            "ai_arbiter": ai_arbiter_decision,
             "xai_reasoning": xai,
         }

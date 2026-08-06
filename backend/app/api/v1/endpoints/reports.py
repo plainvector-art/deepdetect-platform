@@ -45,12 +45,17 @@ async def get_scan_report(scan_id: str, format: str = "json", db: AsyncSession =
 
     if format.lower() == "json":
         return report_payload
+    elif format.lower() == "csv":
+        csv_data = PDFReportGenerator.export_csv(report_payload)
+        return Response(content=csv_data, media_type="text/csv", headers={"Content-Disposition": f"attachment; filename=forensic_report_{scan_id[:8]}.csv"})
     else:
         # Return plain text formatted report string representation
-        report_str = f"DEEPDETECT FORENSIC REPORT\n" \
+        report_str = f"DEEPDETECT ENTERPRISE FORENSIC REPORT\n" \
                      f"Report ID: {report_payload['report_metadata']['report_id']}\n" \
                      f"File: {scan.file_name} (SHA-256: {scan.file_sha256})\n" \
-                     f"Risk Score: {scan.risk_score}/100 ({scan.risk_level})\n\n" \
-                     f"Executive Summary:\n{report_payload['explainable_evidence'].get('summary', '')}\n"
+                     f"Risk Score: {scan.risk_score}/100 ({scan.risk_level})\n" \
+                     f"Verdict: {report_payload['risk_assessment'].get('verdict_label', 'INCONCLUSIVE')}\n\n" \
+                     f"Executive Summary:\n{report_payload['explainable_evidence'].get('summary', '')}\n\n" \
+                     f"Chain of Custody Signature: {report_payload['chain_of_custody']['signature_hash']}\n"
 
         return Response(content=report_str, media_type="text/plain", headers={"Content-Disposition": f"attachment; filename=report_{scan_id[:8]}.txt"})
