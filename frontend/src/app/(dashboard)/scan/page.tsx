@@ -99,7 +99,7 @@ export default function ScanPage() {
         formData.append('asset_type', file.type.startsWith('video/') ? 'VIDEO' : file.type.startsWith('audio/') ? 'AUDIO' : 'IMAGE');
         formData.append('fusion_strategy', fusionStrategy);
 
-        const res = await fetch('http://localhost:8000/api/v1/scans/upload', {
+        const res = await fetch('/api/v1/scans/upload', {
           method: 'POST',
           body: formData,
         });
@@ -127,7 +127,7 @@ export default function ScanPage() {
           };
         }
       } else if (activeTab === 'BASE64' && base64Input) {
-        const res = await fetch('http://localhost:8000/api/v1/scans/base64', {
+        const res = await fetch('/api/v1/scans/base64', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -157,7 +157,7 @@ export default function ScanPage() {
           };
         }
       } else if (activeTab === 'TEXT' && textInput) {
-        const res = await fetch('http://localhost:8000/api/v1/scans/text', {
+        const res = await fetch('/api/v1/scans/text', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text: textInput, fusion_strategy: fusionStrategy }),
@@ -181,7 +181,7 @@ export default function ScanPage() {
           };
         }
       } else if (activeTab === 'URL' && urlInput) {
-        const res = await fetch('http://localhost:8000/api/v1/scans/url', {
+        const res = await fetch('/api/v1/scans/url', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ url: urlInput }),

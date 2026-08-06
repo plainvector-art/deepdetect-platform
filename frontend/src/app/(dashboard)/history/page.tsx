@@ -63,7 +63,7 @@ export default function HistoryPage() {
   const fetchHistory = async () => {
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:8000/api/v1/scans/history');
+      const res = await fetch('/api/v1/scans/history');
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {

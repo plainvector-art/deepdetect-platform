@@ -49,7 +49,7 @@ export default function CopilotPanel({ scanId = 'SCN-9021', riskScore = 84.5, ve
 
     try {
       // Query backend copilot API
-      const res = await fetch('http://localhost:8000/api/v1/scans/copilot/query', {
+      const res = await fetch('/api/v1/scans/copilot/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
