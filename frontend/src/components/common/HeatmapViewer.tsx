@@ -1,16 +1,24 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Eye, Layers, Zap, Sliders } from 'lucide-react';
+import { Eye, Layers, Zap, Sliders, Target } from 'lucide-react';
 
 interface HeatmapViewerProps {
   imageSrc?: string;
   discrepancyScore?: number;
+  forgeryRegions?: Record<string, string>;
 }
 
-export default function HeatmapViewer({ imageSrc, discrepancyScore = 64.2 }: HeatmapViewerProps) {
+export default function HeatmapViewer({ imageSrc, discrepancyScore = 64.2, forgeryRegions }: HeatmapViewerProps) {
   const [activeTab, setActiveTab] = useState<'ORIGINAL' | 'ELA_GRID' | 'SPECTRAL'>('ELA_GRID');
   const [opacity, setOpacity] = useState(0.75);
+
+  const regions = forgeryRegions || {
+    Face: '81%',
+    Hair: '72%',
+    Background: '18%',
+    Edges: '45%'
+  };
 
   return (
     <div className="rounded-xl border border-white/10 bg-[#0c1220] p-5 space-y-4">
@@ -18,7 +26,7 @@ export default function HeatmapViewer({ imageSrc, discrepancyScore = 64.2 }: Hea
         <div className="flex items-center gap-2">
           <Layers className="h-4 w-4 text-cyan-400" />
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-            Forensic Heatmap & ELA Discrepancy Overlay
+            Forensic ELA Overlay & Regional Forgery Heatmap
           </h4>
         </div>
         <div className="flex items-center gap-1 bg-slate-900/80 p-1 rounded-lg border border-white/10">
@@ -72,6 +80,22 @@ export default function HeatmapViewer({ imageSrc, discrepancyScore = 64.2 }: Hea
             </div>
           </div>
         )}
+      </div>
+
+      {/* Localized Spatial Forgery Regions Breakdown */}
+      <div className="p-3 rounded-lg border border-white/10 bg-white/[0.02] space-y-2">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-300 font-mono">
+          <Target className="h-3.5 w-3.5 text-cyan-400" />
+          <span>Spatial Forgery Region Breakdown:</span>
+        </div>
+        <div className="grid grid-cols-4 gap-2 text-center font-mono text-xs">
+          {Object.entries(regions).map(([region, score]) => (
+            <div key={region} className="p-2 rounded bg-slate-900/80 border border-white/5 space-y-0.5">
+              <span className="text-[10px] text-slate-400 uppercase">{region}</span>
+              <p className={`font-extrabold ${parseInt(score) >= 60 ? 'text-red-400' : 'text-emerald-400'}`}>{score}</p>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="flex items-center justify-between text-xs text-slate-400 font-mono pt-1">

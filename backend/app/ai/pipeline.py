@@ -5,6 +5,10 @@ from app.ai.audio.whisper_transcriber import WhisperTranscriber
 from app.ai.image.deepfake_face_detector import DeepfakeFaceDetector
 from app.ai.image.ela_analyzer import ELADetector
 from app.ai.image.gradcam_renderer import GradCAMRenderer
+from app.ai.image.ai_transformer_detector import VisionTransformerAIDetector
+from app.ai.image.noise_analyzer import SensorNoiseAnalyzer
+from app.ai.image.jpeg_analyzer import JPEGQuantizationAnalyzer
+
 from app.ai.image.spectral_forensics import SpectralForensicsDetector
 from app.ai.malware.clamav_scanner import ClamAVScanner
 from app.ai.metadata.exif_analyzer import EXIFDetector
@@ -35,6 +39,9 @@ class MultiModalForensicPipeline:
         self.video = TemporalVideoAnalyzer()
         self.text = TextScamClassifier()
         self.malware = ClamAVScanner()
+        self.vit = VisionTransformerAIDetector()
+        self.noise = SensorNoiseAnalyzer()
+        self.jpeg = JPEGQuantizationAnalyzer()
 
     async def analyze_file(self, file_path: str, asset_type: AssetType, file_name: str) -> Dict[str, Any]:
         detector_outputs: Dict[str, Any] = {}
@@ -52,14 +59,18 @@ class MultiModalForensicPipeline:
             detector_outputs["ocr"] = await self.ocr.analyze(file_path)
             detector_outputs["gradcam"] = await self.gradcam.analyze(file_path)
             detector_outputs["spectral"] = await self.spectral.analyze(file_path)
+            detector_outputs["vit"] = await self.vit.analyze(file_path)
+            detector_outputs["noise"] = await self.noise.analyze(file_path)
+            detector_outputs["jpeg"] = await self.jpeg.analyze(file_path)
+
             metrics.update(
                 {
                     "deepfake_face_score": detector_outputs["face"].get("deepfake_face_score", 0.0),
                     "ela_discrepancy_score": detector_outputs["ela"].get("ela_discrepancy_score", 0.0),
                     "metadata_editing_score": detector_outputs["exif"].get("metadata_editing_score", 0.0),
                     "spectral_anomaly_score": detector_outputs["spectral"].get("spectral_anomaly_score", 0.0),
-                    "noise_inconsistency_score": detector_outputs["spectral"].get("noise_inconsistency_score", 0.0),
-                    "image_forensic_score": detector_outputs["spectral"].get("image_forensic_score", 0.0),
+                    "noise_inconsistency_score": detector_outputs["noise"].get("noise_inconsistency_score", 0.0),
+                    "image_forensic_score": detector_outputs["vit"].get("calibrated_ai_score", 0.0),
                 }
             )
             # Check OCR text for links / phishing
