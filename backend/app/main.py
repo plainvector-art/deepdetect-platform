@@ -33,6 +33,13 @@ async def on_startup():
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
+@app.get("/metrics", response_class=FastAPI.PlainTextResponse if hasattr(FastAPI, "PlainTextResponse") else None)
+async def prometheus_metrics():
+    """Prometheus & Grafana OpenTelemetry metrics export endpoint."""
+    from fastapi.responses import PlainTextResponse
+    from app.services.metrics import PrometheusMetricsCollector
+    return PlainTextResponse(PrometheusMetricsCollector.generate_prometheus_format())
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

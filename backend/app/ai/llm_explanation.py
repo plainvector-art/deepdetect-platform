@@ -128,11 +128,21 @@ class LLMExplanationService:
         verdict = analysis_context.get("verdict_label", "INCONCLUSIVE")
         evidence_nodes = analysis_context.get("evidence_nodes", [])
 
+        # Retrieve vector RAG threat intelligence context
+        from app.services.rag_knowledge import RAGThreatKnowledgeService
+        rag_advisories = RAGThreatKnowledgeService.search_knowledge(question, top_k=2)
+
+        rag_snippets = []
+        for adv in rag_advisories:
+            rag_snippets.append(f"[{adv['source']}] {adv['title']}: {adv['content']}")
+        
+        rag_context_str = " | ".join(rag_snippets)
+
         if "why" in q_lower or "flagged" in q_lower or "reason" in q_lower:
             high_nodes = [node for node in evidence_nodes if node.get("severity") in ["HIGH", "CRITICAL"]]
             if high_nodes:
                 reasons_str = "; ".join(f"{node['label']} ({node['score']}%, {node['reason']})" for node in high_nodes)
-                answer = f"This asset was flagged primarily due to high risk scores in: {reasons_str}. Overall consensus score is {risk_score}/100."
+                answer = f"This asset was flagged primarily due to high risk scores in: {reasons_str}. Overall consensus score is {risk_score}/100. Related Threat Advisory: {rag_snippets[0] if rag_snippets else ''}"
             else:
                 answer = f"This asset was rated as {verdict} with a low risk score of {risk_score}/100 because no individual detector exceeded critical threat thresholds."
 
@@ -149,16 +159,17 @@ class LLMExplanationService:
 
         elif "do" in q_lower or "action" in q_lower or "recommend" in q_lower:
             if risk_score >= 65.0:
-                answer = "Recommended Action: Quarantine the file, refrain from running embedded attachments or clicking URLs, and export the forensic report to your Security Operations Center (SOC)."
+                answer = f"Recommended Action: Quarantine the file, refrain from running embedded attachments or clicking URLs, and export the forensic report to your Security Operations Center (SOC). Reference Guidance: {rag_snippets[0] if rag_snippets else ''}"
             else:
                 answer = "Recommended Action: Asset appears authentic. No immediate quarantine required."
 
         else:
-            answer = f"Forensic Context Summary: Verdict is '{verdict}', Risk Score is {risk_score}/100 with calibrated confidence across {len(evidence_nodes)} independent detectors."
+            answer = f"Forensic Context Summary: Verdict is '{verdict}', Risk Score is {risk_score}/100 across {len(evidence_nodes)} detectors. Ingested Threat Intelligence Context: {rag_snippets[0] if rag_snippets else ''}"
 
         return {
             "question": question,
             "answer": answer,
             "confidence": 0.95,
-            "evidence_references": [n["id"] for n in evidence_nodes[:3]]
+            "evidence_references": [n["id"] for n in evidence_nodes[:3]],
+            "rag_advisories": rag_advisories
         }
